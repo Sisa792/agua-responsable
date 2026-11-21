@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h2>Consejos para cuidar el agua</h2>
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card h-100"><div class="card-body"><h5>Ahorrar en casa</h5><ul><li>Cierra la llave al cepillarte.</li><li>Duchas de 5 minutos.</li><li>Usa cubeta, no manguera.</li></ul></div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-body"><h5>Detectar fugas</h5><ul><li>Cierra llaves y revisa el medidor.</li><li>Prueba con colorante en el escusado.</li><li>Revisa tuberías y llaves goteando.</li></ul></div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-body"><h5>Agua de lluvia</h5><ul><li>Canaletas hacia un tanque.</li><li>Úsala para regar y limpiar.</li><li>Para beber, filtra y clora.</li></ul></div></div></div>
+</div>
+<div class="card">
+  <div class="card-header">💬 Asistente del agua</div>
+  <div class="card-body">
+    <div id="chat-log" class="border rounded p-2 mb-2"></div>
+    <div class="input-group">
+      <input id="chat-msg" class="form-control" placeholder="Ej: ¿cómo ahorro agua?">
+      <button id="chat-btn" class="btn btn-primary">Enviar</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const log = document.getElementById('chat-log'), msg = document.getElementById('chat-msg');
+function agrega(quien, texto) {
+  const d = document.createElement('div');
+  d.className = 'mb-2 ' + (quien === 'tú' ? 'text-end' : '');
+  d.textContent = (quien === 'tú' ? '' : '🤖 ') + texto;
+  log.appendChild(d); log.scrollTop = log.scrollHeight;
+}
+async function enviar() {
+  const t = msg.value.trim(); if (!t) return;
+  agrega('tú', t); msg.value = '';
+  const r = await fetch('/api/chatbot', {method: 'POST', headers: {'Content-Type': 'application/json'},
+                                          body: JSON.stringify({mensaje: t})});
+  agrega('bot', (await r.json()).respuesta);
+}
+document.getElementById('chat-btn').onclick = enviar;
+msg.addEventListener('keydown', e => { if (e.key === 'Enter') enviar(); });
+agrega('bot', 'Hola, soy el asistente del agua. Pregúntame cómo ahorrar, detectar fugas o reportar una.');
+</script>
+{% endblock %}

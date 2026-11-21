@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h2>Mis reportes</h2>
+{% if not reportes %}<p>Aún no has enviado reportes.</p>{% else %}
+<div class="table-responsive"><table class="table align-middle">
+  <thead><tr><th>Foto</th><th>Fecha</th><th>Descripción</th><th>Colonia</th><th>Análisis IA</th><th>Estado</th></tr></thead>
+  <tbody>
+  {% for r in reportes %}
+    <tr>
+      <td>{% if r.foto %}<img class="foto-mini" src="{{ url_for('static', filename='uploads/' + r.foto) }}">{% endif %}</td>
+      <td>{{ r.fecha[:16] }}</td><td>{{ r.descripcion }}</td><td>{{ r.colonia or '' }}</td><td>{{ r.resultado_ia }}</td>
+      <td><span class="badge bg-{{ {'Pendiente':'secondary','En revisión':'warning','Atendido':'success'}[r.estado] }}">{{ r.estado }}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody></table></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends layout %}
+{% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block contenido %}
+<h2>Mapa de calor de fugas</h2>
+<form id="filtros" class="row g-2 mb-3">
+  <div class="col-md-3"><select name="estado" class="form-select"><option value="">Todos los estados</option>
+    <option value="1">Pendiente</option><option value="2">En revisión</option><option value="3">Atendido</option></select></div>
+  <div class="col-md-3"><input type="date" name="desde" class="form-control"></div>
+  <div class="col-md-3"><input type="date" name="hasta" class="form-control"></div>
+  <div class="col-md-3"><button class="btn btn-primary w-100">Filtrar</button></div>
+</form>
+<div id="map"></div>
+<p class="text-muted mt-2">Rojo/naranja = más reportes en esa zona.</p>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script>
+const map = L.map('map').setView([17.9895, -92.9475], 12);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution: '&copy; OpenStreetMap'}).addTo(map);
+let capa = null;
+async function cargar() {
+  const q = new URLSearchParams(new FormData(document.getElementById('filtros')));
+  const pts = await (await fetch('/api/heatmap?' + q)).json();
+  if (capa) map.removeLayer(capa);
+  capa = L.heatLayer(pts.map(p => [p.lat, p.lng, 1]), {radius: 25, blur: 15}).addTo(map);
+}
+document.getElementById('filtros').addEventListener('submit', e => { e.preventDefault(); cargar(); });
+cargar();
+</script>
+{% endblock %}

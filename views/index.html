@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="p-5 mb-4 bg-light rounded-3">
+  <h1>Cuidemos el agua de Villahermosa</h1>
+  <p class="lead">Reporta fugas con una foto, consulta su avance y aprende a usar mejor el agua. La inteligencia artificial revisa tu foto y te orienta.</p>
+  <a class="btn btn-primary btn-lg" href="{{ url_for('reportes.reportar') }}">Reportar una fuga</a>
+  <a class="btn btn-outline-primary btn-lg" href="{{ url_for('mapa.mapa') }}">Ver mapa de calor</a>
+</div>
+<div class="row g-3">
+  <div class="col-md-4"><div class="card h-100"><div class="card-body"><h5>📷 Análisis de imágenes</h5><p>Una red neuronal convolucional revisa si tu foto muestra una posible fuga.</p></div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-body"><h5>💬 Asistente</h5><p>Pregunta cómo ahorrar agua, captar lluvia o hacer un reporte.</p></div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-body"><h5>🗺️ Mapa de calor</h5><p>Mira qué zonas concentran más fugas reportadas.</p></div></div></div>
+</div>
+{% endblock %}

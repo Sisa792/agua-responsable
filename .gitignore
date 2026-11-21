@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+.env
+*.db
+assets/uploads/*
+!assets/uploads/.gitkeep
+data/si_fuga/*
+data/no_fuga/*
+!data/*/.gitkeep

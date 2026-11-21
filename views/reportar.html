@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block contenido %}
+<h2>Reportar una fuga</h2>
+<form method="post" enctype="multipart/form-data" class="row g-3">
+  <div class="col-md-6">
+    <label class="form-label">Descripción</label>
+    <textarea class="form-control" name="descripcion" rows="3" required></textarea>
+    <label class="form-label mt-3">Colonia</label>
+    <input class="form-control" name="colonia">
+    <label class="form-label mt-3">Foto de la fuga</label>
+    <input class="form-control" type="file" name="foto" accept="image/*" capture="environment">
+    <input type="hidden" name="lat" id="lat"><input type="hidden" name="lng" id="lng">
+    <button class="btn btn-primary mt-4">Enviar reporte</button>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label">Haz clic en el mapa donde está la fuga</label>
+    <div id="map"></div>
+    <button type="button" class="btn btn-sm btn-outline-secondary mt-2" id="gps">Usar mi ubicación</button>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map = L.map('map').setView([17.9895, -92.9475], 13);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution: '&copy; OpenStreetMap'}).addTo(map);
+let marca = null;
+function poner(lat, lng) {
+  if (marca) map.removeLayer(marca);
+  marca = L.marker([lat, lng]).addTo(map);
+  document.getElementById('lat').value = lat; document.getElementById('lng').value = lng;
+}
+map.on('click', e => poner(e.latlng.lat, e.latlng.lng));
+document.getElementById('gps').onclick = () => navigator.geolocation.getCurrentPosition(
+  p => { poner(p.coords.latitude, p.coords.longitude); map.setView([p.coords.latitude, p.coords.longitude], 16); },
+  () => alert('No se pudo obtener tu ubicación.'));
+</script>
+{% endblock %}
