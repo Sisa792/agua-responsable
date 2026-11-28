@@ -7,7 +7,8 @@
     <label class="form-label">Descripción</label>
     <textarea class="form-control" name="descripcion" rows="3" required></textarea>
     <label class="form-label mt-3">Colonia</label>
-    <input class="form-control" name="colonia">
+    <input class="form-control" name="colonia" id="colonia" autocomplete="off" placeholder="Se llena sola al marcar el mapa">
+    <div class="form-text">Puedes corregirla si no es la correcta.</div>
     <label class="form-label mt-3">Foto de la fuga</label>
     <input class="form-control" type="file" name="foto" accept="image/*" capture="environment">
     <input type="hidden" name="lat" id="lat"><input type="hidden" name="lng" id="lng">
@@ -30,6 +31,21 @@ function poner(lat, lng) {
   if (marca) map.removeLayer(marca);
   marca = L.marker([lat, lng]).addTo(map);
   document.getElementById('lat').value = lat; document.getElementById('lng').value = lng;
+  buscarColonia(lat, lng);
+}
+// Autocompleta la colonia con el geocodificador inverso de OpenStreetMap (Nominatim)
+const campo = document.getElementById('colonia');
+let editadaAMano = false, consulta = 0;
+campo.addEventListener('input', () => { editadaAMano = campo.value.trim() !== ''; });
+async function buscarColonia(lat, lng) {
+  if (editadaAMano) return;
+  const yo = ++consulta;
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&addressdetails=1&accept-language=es&lat=${lat}&lon=${lng}`);
+    const a = (await r.json()).address || {};
+    const colonia = a.suburb || a.neighbourhood || a.quarter || a.city_district || a.village || a.hamlet || '';
+    if (yo === consulta && !editadaAMano && colonia) campo.value = colonia;
+  } catch (e) { /* sin internet: la persona la escribe a mano */ }
 }
 map.on('click', e => poner(e.latlng.lat, e.latlng.lng));
 document.getElementById('gps').onclick = () => navigator.geolocation.getCurrentPosition(

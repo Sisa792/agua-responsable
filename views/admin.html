@@ -1,27 +1,38 @@
 {% extends "base_admin.html" %}
+{% set est = [(1,'Pendiente'),(2,'En revisión'),(3,'Atendido')] %}
 {% block contenido %}
-<h2>Panel administrativo</h2>
+<h2 class="mb-1">Reportes ciudadanos</h2>
+<p class="text-muted mb-4">Revisa las fotos, cambia el estado y atiende primero lo pendiente.</p>
+<div class="resumen">
+  <div><b>{{ reportes|length }}</b><span>Reportes</span></div>
+  <div><b>{{ reportes|selectattr('id_estado','equalto',1)|list|length }}</b><span>Pendientes</span></div>
+  <div><b>{{ reportes|selectattr('id_estado','equalto',2)|list|length }}</b><span>En revisión</span></div>
+  <div><b>{{ reportes|selectattr('id_estado','equalto',3)|list|length }}</b><span>Atendidos</span></div>
+</div>
 <form class="row g-2 mb-3" method="get">
   <div class="col-md-3"><select name="estado" class="form-select"><option value="">Todos los estados</option>
-    {% for i, n in [(1,'Pendiente'),(2,'En revisión'),(3,'Atendido')] %}<option value="{{ i }}" {{ 'selected' if f.get('estado') == i|string }}>{{ n }}</option>{% endfor %}</select></div>
+    {% for i, n in est %}<option value="{{ i }}" {{ 'selected' if f.get('estado') == i|string }}>{{ n }}</option>{% endfor %}</select></div>
   <div class="col-md-3"><input type="date" name="desde" value="{{ f.get('desde','') }}" class="form-control"></div>
   <div class="col-md-3"><input type="date" name="hasta" value="{{ f.get('hasta','') }}" class="form-control"></div>
   <div class="col-md-3"><button class="btn btn-primary w-100">Filtrar</button></div>
 </form>
-<p>{{ reportes|length }} reportes. <a href="{{ url_for('mapa.mapa') }}">Ver mapa de calor</a></p>
-<div class="table-responsive"><table class="table align-middle">
-  <thead><tr><th>#</th><th>Foto</th><th>Fecha</th><th>Usuario</th><th>Descripción</th><th>Colonia</th><th>IA</th><th>Estado</th></tr></thead>
+<div class="panel table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>#</th><th>Foto</th><th>Fecha</th><th>Ciudadano</th><th>Descripción</th><th>Colonia</th><th>Análisis IA</th><th>Estado</th></tr></thead>
   <tbody>
   {% for r in reportes %}
     <tr>
       <td>{{ r.id }}</td>
       <td>{% if r.foto %}<img class="foto-mini" src="{{ url_for('static', filename='uploads/' + r.foto) }}">{% endif %}</td>
-      <td>{{ r.fecha[:16] }}</td><td>{{ r.usuario }}</td><td>{{ r.descripcion }}</td><td>{{ r.colonia or '' }}</td><td>{{ r.resultado_ia }}</td>
-      <td><form method="post" action="{{ url_for('reportes.cambiar_estado', id_reporte=r.id) }}" class="d-flex gap-1">
+      <td>{{ r.fecha[:16] }}</td><td>{{ r.usuario }}</td><td>{{ r.descripcion }}</td><td>{{ r.colonia or '' }}</td>
+      <td><span class="ia">{{ r.resultado_ia }}</span></td>
+      <td><form method="post" action="{{ url_for('reportes.cambiar_estado', id_reporte=r.id) }}" class="d-flex gap-1 align-items-center">
+        <span class="pill p-{{ r.id_estado }}">{{ r.estado }}</span>
         <select name="estado" class="form-select form-select-sm">
-          {% for i, n in [(1,'Pendiente'),(2,'En revisión'),(3,'Atendido')] %}<option value="{{ i }}" {{ 'selected' if r.id_estado == i }}>{{ n }}</option>{% endfor %}
-        </select><button class="btn btn-sm btn-outline-primary">OK</button></form></td>
+          {% for i, n in est %}<option value="{{ i }}" {{ 'selected' if r.id_estado == i }}>{{ n }}</option>{% endfor %}
+        </select><button class="btn btn-sm btn-primary">Guardar</button></form></td>
     </tr>
+  {% else %}
+    <tr><td colspan="8" class="text-center text-muted py-4">No hay reportes con esos filtros.</td></tr>
   {% endfor %}
   </tbody></table></div>
 {% endblock %}

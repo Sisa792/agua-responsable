@@ -9,23 +9,21 @@
   {% block head %}{% endblock %}
 </head>
 <body>
-<nav class="navbar navbar-expand navbar-dark bg-dark mb-4">
-  <div class="container">
-    <a class="navbar-brand" href="{{ url_for('reportes.admin') }}">🛠️ Panel administrativo</a>
-    <ul class="navbar-nav me-auto">
-      <li class="nav-item"><a class="nav-link" href="{{ url_for('reportes.admin') }}">Reportes</a></li>
-      <li class="nav-item"><a class="nav-link" href="{{ url_for('mapa.mapa') }}">Mapa de calor</a></li>
-    </ul>
-    <span class="navbar-text me-3">{{ session.nombre }}</span>
-    <a class="btn btn-outline-light btn-sm" href="{{ url_for('auth.logout') }}">Salir</a>
-  </div>
-</nav>
-<main class="container pb-5">
-  {% with msgs = get_flashed_messages(with_categories=true) %}
-    {% for cat, msg in msgs %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
-  {% endwith %}
-  {% block contenido %}{% endblock %}
-</main>
+<div class="admin-wrap">
+  <aside class="sidebar">
+    <a class="marca" href="{{ url_for('reportes.admin') }}"><i><b>💧</b></i>Panel</a>
+    {% set ep = request.endpoint %}
+    <a class="enlace {{ 'activo' if ep == 'reportes.admin' }}" href="{{ url_for('reportes.admin') }}">Reportes</a>
+    <a class="enlace {{ 'activo' if ep == 'mapa.mapa' }}" href="{{ url_for('mapa.mapa') }}">Mapa de calor</a>
+    <div class="yo">{{ session.nombre }}<br><a class="text-white" href="{{ url_for('auth.logout') }}">Cerrar sesión</a></div>
+  </aside>
+  <main class="admin-main">
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in msgs %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    {% block contenido %}{% endblock %}
+  </main>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 {% block scripts %}{% endblock %}
 </body>

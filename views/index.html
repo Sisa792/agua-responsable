@@ -1,14 +1,19 @@
 {% extends "base.html" %}
 {% block contenido %}
-<div class="p-5 mb-4 bg-light rounded-3">
-  <h1>Cuidemos el agua de Villahermosa</h1>
-  <p class="lead">Reporta fugas con una foto, consulta su avance y aprende a usar mejor el agua. La inteligencia artificial revisa tu foto y te orienta.</p>
-  <a class="btn btn-primary btn-lg" href="{{ url_for('reportes.reportar') }}">Reportar una fuga</a>
-  <a class="btn btn-outline-primary btn-lg" href="{{ url_for('mapa.mapa') }}">Ver mapa de calor</a>
+<section class="hero">
+  <h1>Una fuga pequeña también se lleva el agua de Villahermosa.</h1>
+  <p>Sube una foto, marca el lugar y sigue tu reporte hasta que lo atiendan. La inteligencia artificial revisa la imagen por ti.</p>
+  <a class="btn btn-sol btn-lg" href="{{ url_for('reportes.reportar') }}">Reportar una fuga</a>
+  <a class="btn btn-ghost btn-lg" href="{{ url_for('mapa.mapa') }}">Ver dónde hay más fugas</a>
+</section>
+<h3 class="mt-5 mb-3">Así funciona</h3>
+<div class="row g-4">
+  <div class="col-md-4"><div class="paso"><b>1</b><h5 class="mt-2">Reporta</h5><p class="mb-0 text-muted">Describe el problema, sube una foto y toca el mapa donde está la fuga.</p></div></div>
+  <div class="col-md-4"><div class="paso"><b>2</b><h5 class="mt-2">La IA revisa tu foto</h5><p class="mb-0 text-muted">Una red neuronal indica si la imagen parece una fuga de agua.</p></div></div>
+  <div class="col-md-4"><div class="paso"><b>3</b><h5 class="mt-2">Sigue tu reporte</h5><p class="mb-0 text-muted">Consulta si está pendiente, en revisión o atendido.</p></div></div>
 </div>
-<div class="row g-3">
-  <div class="col-md-4"><div class="card h-100"><div class="card-body"><h5>📷 Análisis de imágenes</h5><p>Una red neuronal convolucional revisa si tu foto muestra una posible fuga.</p></div></div></div>
-  <div class="col-md-4"><div class="card h-100"><div class="card-body"><h5>💬 Asistente</h5><p>Pregunta cómo ahorrar agua, captar lluvia o hacer un reporte.</p></div></div></div>
-  <div class="col-md-4"><div class="card h-100"><div class="card-body"><h5>🗺️ Mapa de calor</h5><p>Mira qué zonas concentran más fugas reportadas.</p></div></div></div>
+<div class="row g-4 mt-2">
+  <div class="col-md-6"><div class="card modulo h-100"><div class="ico">💬</div><h5 class="mt-2">Pregúntale al asistente</h5><p class="text-muted">Ahorro de agua, captación de lluvia y cómo hacer un reporte.</p><a href="{{ url_for('consejos') }}">Abrir el asistente</a></div></div>
+  <div class="col-md-6"><div class="card modulo h-100"><div class="ico">🗺️</div><h5 class="mt-2">Mapa de calor</h5><p class="text-muted">Las zonas en rojo y naranja concentran más reportes.</p><a href="{{ url_for('mapa.mapa') }}">Ver el mapa</a></div></div>
 </div>
 {% endblock %}
